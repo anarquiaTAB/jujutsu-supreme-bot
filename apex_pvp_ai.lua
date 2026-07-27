@@ -1,10 +1,10 @@
 --[[
-  Jujutsu Shenanigans — SUPREME Challenge Bot
+  Jujutsu Shenanigans - SUPREME Challenge Bot
   Delta Mobile / Private Server
 ]]
 
 --------------------------------------------------------------------
--- 1) BOOTSTRAP GUI — aparece ANTES de qualquer outra coisa
+-- 1) BOOTSTRAP GUI - aparece ANTES de qualquer outra coisa
 --------------------------------------------------------------------
 local Players    = game:GetService("Players")
 local UIS        = game:GetService("UserInputService")
@@ -17,11 +17,11 @@ local Camera      = workspace.CurrentCamera
 local GUI_NAME = "SupremeChallengeBot"
 
 local function getGuiParent()
-	if typeof(gethui) == "function" then
+	if type(gethui) == "function" then
 		local ok, hui = pcall(gethui)
 		if ok and hui then return hui end
 	end
-	if typeof(get_hidden_gui) == "function" then
+	if type(get_hidden_gui) == "function" then
 		local ok, hui = pcall(get_hidden_gui)
 		if ok and hui then return hui end
 	end
@@ -31,7 +31,7 @@ end
 local function protectInstance(inst)
 	if syn and syn.protect_gui then
 		pcall(syn.protect_gui, inst)
-	elseif typeof(protectgui) == "function" then
+	elseif type(protectgui) == "function" then
 		pcall(protectgui, inst)
 	end
 end
@@ -39,7 +39,7 @@ end
 local function destroyOldGui()
 	local parents = {}
 	pcall(function()
-		if typeof(gethui) == "function" then table.insert(parents, gethui()) end
+		if type(gethui) == "function" then table.insert(parents, gethui()) end
 	end)
 	table.insert(parents, CoreGui)
 	local pg = LocalPlayer:FindFirstChild("PlayerGui")
@@ -77,20 +77,20 @@ local function showBootstrap(msg)
 	local box = Instance.new("Frame")
 	box.Name = "Bootstrap"
 	box.AnchorPoint = Vector2.new(0.5, 0.5)
-	box.Position = UDim2.fromScale(0.5, 0.5)
+	box.Position = UDim2.new(0.5, 0, 0.5, 0)
 	box.Size = UDim2.new(0.85, 0, 0, 80)
 	box.BackgroundColor3 = Color3.fromRGB(10, 10, 18)
 	box.BorderSizePixel = 0
 	box.Parent = gui
-	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 12)
+	(function() local _i=Instance.new("UICorner"); _i.Parent=box; return _i end)().CornerRadius = UDim.new(0, 12)
 
-	local stroke = Instance.new("UIStroke", box)
+	local stroke = (function() local _i=Instance.new("UIStroke"); _i.Parent=box; return _i end)()
 	stroke.Color = Color3.fromRGB(80, 200, 255)
 	stroke.Thickness = 2
 
 	local lbl = Instance.new("TextLabel")
 	lbl.Name = "Status"
-	lbl.Size = UDim2.fromScale(1, 1)
+	lbl.Size = UDim2.new(1, 0, 1, 0)
 	lbl.BackgroundTransparency = 1
 	lbl.Font = Enum.Font.SourceSansBold
 	lbl.TextSize = 18
@@ -162,6 +162,12 @@ local GuiRefs = {}
 
 local function now() return tick() end
 
+local function clamp(v, lo, hi)
+	if v < lo then return lo end
+	if v > hi then return hi end
+	return v
+end
+
 local function notify(msg)
 	Config.StatusText = tostring(msg)
 	if GuiRefs.Status then GuiRefs.Status.Text = "Status: " .. Config.StatusText end
@@ -203,7 +209,7 @@ end
 local function pressKey(key, hold)
 	hold = hold or 0.045
 	if not VIM then return end
-	if typeof(key) == "EnumItem" and key.EnumType == Enum.UserInputType then
+	if key == Keys.M1 or key == Keys.M2 then
 		local btn = (key == Enum.UserInputType.MouseButton1) and 0 or 1
 		pcall(function()
 			VIM:SendMouseButtonEvent(0, 0, btn, true, game, 1)
@@ -456,7 +462,7 @@ G("Teleport Opener",{"r_ready","far","mid"},function()
 	trySkill("R");task.wait(0.1);m1(3);trySkill(3);task.wait(0.25);trySkill(2)
 end)
 G("No S3",{"no_s3","close","mid"},function()
-	m1(4);trySkill(4);task.wait(0.25);m1(2);trySkill(2) or m1(3)
+	m1(4);trySkill(4);task.wait(0.25);m1(2);if not trySkill(2) then m1(3) end
 end)
 G("No S2",{"no_s2","close","mid"},function()
 	m1(3);trySkill(3);dash("side");trySkill(4);trySkill(1);trySkill("R");m1(3)
@@ -466,14 +472,14 @@ G("All CD M1",{"all_skills_down","close","mid"},function()
 end)
 G("Block Backstab",{"enemy_block","close","mid"},function()
 	dashBehind(findTarget() or State.LockedTarget);task.wait(0.08);m1(3)
-	trySkill(3) or trySkill(4) or trySkill(2);m1(2);trySkill(2)
+	if not trySkill(3) then if not trySkill(4) then trySkill(2) end end;m1(2);trySkill(2)
 end)
 G("Air Confirm",{"enemy_air","close","mid"},function()
-	jump();m1(2);trySkill(4) or trySkill(3);trySkill(2) or trySkill(1)
+	jump();m1(2);if not trySkill(4) then trySkill(3) end;if not trySkill(2) then trySkill(1) end
 end)
 G("Close Mash",{"close"},function() m1(4);downslam();m1(2) end)
 G("Enemy Low",{"enemy_low","close","mid"},function()
-	m1(3);trySkill(2) or trySkill(4);trySkill(1);trySkill("R")
+	m1(3);if not trySkill(2) then trySkill(4) end;trySkill(1);trySkill("R")
 end)
 
 S("Cleave BnB",{"full_kit","close","mid"},function()
@@ -489,17 +495,17 @@ S("Shrine",{"full_kit","r_ready","enemy_low"},function()
 	m1(3);trySkill(1);trySkill(3);trySkill("R");task.wait(0.25);trySkill(4)
 end)
 S("No S1",{"no_s1","close","mid"},function()
-	m1(4);trySkill(3) or trySkill(2);dash("front");m1(3);downslam()
+	m1(4);if not trySkill(3) then trySkill(2) end;dash("front");m1(3);downslam()
 end)
 S("All CD M1",{"all_skills_down","close","mid"},function()
 	m1(4);dash("side");m1(3);downslam();m1(3);dash("front");m1(2)
 end)
 S("Block Backstab",{"enemy_block","close","mid"},function()
-	dashBehind(findTarget() or State.LockedTarget);m1(3);trySkill(1) or trySkill(3);m1(2)
+	dashBehind(findTarget() or State.LockedTarget);m1(3);if not trySkill(1) then trySkill(3) end;m1(2)
 end)
 S("Close Mash",{"close"},function() m1(4);downslam();m1(3) end)
 S("Enemy Low",{"enemy_low","close","mid"},function()
-	m1(3);trySkill(1);trySkill("R");trySkill(4) or trySkill(3)
+	m1(3);trySkill(1);trySkill("R");if not trySkill(4) then trySkill(3) end
 end)
 
 local function hasTag(tags, t)
@@ -597,8 +603,8 @@ local function buildFullGui()
 
 	local scr = screenSize()
 	local isMobile = UIS.TouchEnabled
-	local panelW = math.clamp(math.floor(scr.X * 0.88), 240, 320)
-	local panelH = math.clamp(math.floor(scr.Y * 0.72), 300, 480)
+	local panelW = clamp(math.floor(scr.X * 0.88), 240, 320)
+	local panelH = clamp(math.floor(scr.Y * 0.72), 300, 480)
 
 	destroyOldGui()
 	local parent = getGuiParent()
@@ -628,19 +634,19 @@ local function buildFullGui()
 	fab.ZIndex = 10
 	fab.Parent = gui
 	corner(fab, 28)
-	Instance.new("UIStroke", fab).Color = Color3.fromRGB(80, 200, 255)
+	(function() local _i=Instance.new("UIStroke"); _i.Parent=fab; return _i end)().Color = Color3.fromRGB(80, 200, 255)
 
 	local frame = Instance.new("Frame")
 	frame.Name = "Main"
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.Position = UDim2.fromScale(0.5, 0.5)
+	frame.Position = UDim2.new(0.5, 0, 0.5, 0)
 	frame.Size = UDim2.new(0, panelW, 0, panelH)
 	frame.BackgroundColor3 = Color3.fromRGB(12, 12, 20)
 	frame.BorderSizePixel = 0
 	frame.Active = true
 	frame.Parent = gui
 	corner(frame, 14)
-	Instance.new("UIStroke", frame).Color = Color3.fromRGB(60, 60, 90)
+	(function() local _i=Instance.new("UIStroke"); _i.Parent=frame; return _i end)().Color = Color3.fromRGB(60, 60, 90)
 
 	local header = Instance.new("Frame")
 	header.Size = UDim2.new(1, 0, 0, 42)
